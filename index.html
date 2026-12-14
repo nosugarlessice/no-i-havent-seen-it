@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No, I haven’t seen it</title>
+<meta name="claude:search" content="A phone-sized companion to a letter-matching board game with five pastel letter strips and fifteen illustrated tokens. Flip through watercolour flashcards, or photograph a finished board to see which tokens sit in the right spot, then tap any token for what it is and where it belongs. Like a flashcard deck and an answer key in one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Be+Vietnam+Pro:wght@400;600&family=Noto+Sans+JP:wght@400&family=Noto+Sans+KR:wght@400&family=Noto+Sans+SC:wght@400&family=Noto+Sans+Devanagari:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffcf4,#2b2529);--ink:light-dark(#4a4048,#f4ecef);--soft:light-dark(#8a7f86,#b9adb4);--line:light-dark(#e7ded6,#463d43);--card:light-dark(#ffffff,#352e33);--tok:#ffffff;--tokink:#4a4048;
+--B:#faddfc;--C:#fdf1a6;--D:#c3e5fb;--M:#d6f1df;--S:#e9defa;--ok:#bfe8cc;--no:#f7b3d3;--hole:#fdf1a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0;text-wrap:balance}
+button{font:inherit;font-family:Sora,system-ui,sans-serif;color:inherit}
+[hidden]{display:none!important}
+:lang(ja){font-family:'Noto Sans JP',Sora,sans-serif}:lang(ko){font-family:'Noto Sans KR',Sora,sans-serif}:lang(zh){font-family:'Noto Sans SC',Sora,sans-serif}:lang(hi){font-family:'Noto Sans Devanagari',Sora,sans-serif}:lang(vi){font-family:'Be Vietnam Pro',Sora,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+@media (min-width:640px) and (min-height:720px){body{background:light-dark(#ece6de,#1c181b);min-height:100vh;display:grid;place-items:center;padding:24px}
+.phone{width:402px;height:min(874px,calc(100vh - 48px));border-radius:58px;border:11px solid #231f22;background:var(--bg);position:relative;overflow:hidden;transform:translateZ(0);box-shadow:0 0 0 2px #4a4048,0 30px 60px rgb(0 0 0/.22)}
+.phone::before{content:"";position:absolute;top:11px;left:50%;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#231f22;z-index:5}
+.scr{height:100%;overflow-y:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+header.wrap{padding-top:62px!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.wrap{padding-top:28px;padding-bottom:18px}
+header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;padding:4px;border-radius:999px;background:var(--line)}
+.seg button{border:0;border-radius:999px;min-height:44px;background:transparent;font-weight:400;font-size:15px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.seg button:focus-visible,.btn:focus-visible,.chip:focus-visible,.mk:focus-visible,.row:focus-visible,.fc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<div class="phone" id="phone"><div class="scr" id="scr">
+<header class="wrap">
+  <h1>No, I haven’t<br>seen it</h1>
+  <div class="seg" role="tablist">
+    <button role="tab" id="tab-cards" aria-selected="true">Flashcards</button>
+    <button role="tab" id="tab-check" aria-selected="false">Check your board</button>
+  </div>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;border:1px solid rgb(74 64 72/.35)}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 20px 8px;margin:0 -20px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.fc{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;perspective:1200px;border:0;padding:0;background:none;cursor:pointer;max-height:68vh}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--tokink);padding:26px;display:flex;flex-direction:column;text-align:left}
+.face .lt{font-weight:600;font-size:34px;line-height:1}
+.front .tk{flex:1;display:grid;place-items:center;padding:8px 6%}
+.front .tk svg{width:100%;max-width:330px;height:auto;filter:drop-shadow(0 3px 6px rgb(74 64 72/.12))}
+.back{transform:rotateY(180deg);justify-content:space-between}
+.back .nm{font-weight:600;font-size:clamp(28px,8.5vw,40px);line-height:1.08;margin-top:auto}
+.back .na{font-size:20px;margin-top:10px}
+.back .co{font-size:15px;margin-top:6px;opacity:.75}
+.back .fx{font-size:15px;line-height:1.5;margin-top:16px;text-wrap:pretty}
+.xc{display:inline-block;font-family:Sora,system-ui,sans-serif;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.back .nm{margin-top:0}
+.back .tg{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.back .tg svg{width:44px;height:44px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 40px}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:999px;min-height:44px;padding:0 18px;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.solid{background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{border-color:var(--line)}
+.cnt{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.navb{display:flex;gap:8px}
+.navb .btn{width:44px;padding:0}
+</style>
+<main id="v-cards" class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="deck" id="deck" aria-live="polite"></div>
+  <div class="nav">
+    <span class="cnt" id="cnt"></span>
+    <div class="navb">
+      <button class="btn ghost" id="shuf" style="width:auto;padding:0 16px">Shuffle</button>
+      <button class="btn" id="prev" aria-label="Previous card">←</button>
+      <button class="btn" id="next" aria-label="Next card">→</button>
+    </div>
+  </div>
+</main>
+
+<style>
+#v-check{display:none;padding-bottom:60px}
+.drop{border-radius:28px;background:var(--card);border:1px solid var(--line);padding:18px}
+.drop .pv{display:grid;gap:8px;margin:4px auto 20px;width:82%}
+.drop .pv>div{position:relative;aspect-ratio:731.5/205.2;border-radius:999px;container-type:inline-size;color:#4a4048}
+.drop .pv span{position:absolute;left:16.7%;top:50%;transform:translate(-50%,-50%);font-weight:600;font-size:13.5cqw;line-height:1}
+.drop .pv svg{position:absolute;height:auto;overflow:visible}
+.drop p{font-size:16px;margin-bottom:18px}
+.drop .acts{display:grid;gap:10px}
+.hint{font-size:14px;color:var(--soft);margin-top:14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--line)}
+.stage img{display:block;width:100%;height:auto}
+.stage.busy img{filter:saturate(.6) brightness(.92)}
+.mk{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;padding:0;min-width:40px;min-height:40px}
+.mk>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk .o{fill:none;stroke:#4a4048;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mk .h{fill:none;stroke:#f7b3d3;stroke-width:10;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:.75}
+.mk b{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--tokink);color:var(--tokink)}
+.mk b svg{width:14px;height:14px}
+.mk.ok .o{stroke:rgb(74 64 72/.5);stroke-width:1.5}.mk.ok b{background:var(--ok)}
+.mk.no b{background:var(--no)}
+
+.mk.empty .o{stroke-dasharray:6 5}.mk.empty b{background:var(--hole)}
+.prog{position:absolute;left:16px;right:16px;bottom:16px;background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;font-size:15px;box-shadow:0 4px 18px rgb(0 0 0/.12)}
+.prog .bar{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:30%;background:var(--ink);border-radius:4px;animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.score{display:grid;gap:12px;margin:24px 0 6px}
+.score .big{white-space:nowrap;font-weight:600;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.score .big span{font-weight:300;color:var(--soft)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;border:1px solid var(--tokink)}
+.tap{font-size:14px;color:var(--soft);margin:10px 0 16px}
+.list{display:grid;gap:22px;margin-top:26px}
+.list h3{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.list h3 i{width:12px;height:12px;border-radius:50%}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;border:0;background:var(--card);border-radius:16px;padding:8px 14px 8px 8px;text-align:left;cursor:pointer;min-height:60px}
+.row svg.th{width:44px;height:44px}
+.row .t{font-size:15px;line-height:1.3}
+.row .t small{display:block;font-size:13px;color:var(--soft)}
+.row .st{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--tokink);color:var(--tokink)}
+.row .st svg{width:13px;height:13px}
+.again{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.err{background:var(--card);border-radius:18px;padding:16px;margin-top:16px;font-size:15px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<main id="v-check" class="wrap">
+  <section id="c-start">
+    <div class="drop">
+      <div class="pv" id="pv"></div>
+      <p>Lay all five strips flat and take one photo from straight above.</p>
+      <div class="acts">
+        <label class="btn solid" for="cam">Take a photo</label>
+        <label class="btn" for="lib">Choose from photos</label>
+      </div>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="lib" accept="image/*" hidden>
+    </div>
+    <p class="hint"><button class="btn ghost" id="demo">See an example board</button></p>
+  </section>
+  <section id="c-res" hidden>
+    <div class="stage" id="stage"><img id="photo" alt="Your board"></div>
+    <div id="sum"></div>
+  </section>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(30 24 28/.38);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;top:50%;width:min(calc(100% - 32px),420px);max-height:84%;overflow-y:auto;background:var(--bg);border-radius:28px;padding:18px 18px 20px;transform:translate(-50%,-50%) scale(.92);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s .25s;box-shadow:0 18px 50px rgb(30 24 28/.25);scrollbar-width:none}
+.sheet.on{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1.25),opacity .2s}
+.peek{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:var(--bg);border-radius:inherit;z-index:2}
+.peek svg{width:62%;max-width:240px;overflow:visible}
+.eyes{display:block;height:auto;aspect-ratio:770/290}
+.eyes path{fill:none;stroke:#41c5f0;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.sheet.on .peek{animation:peekout .3s ease .95s forwards}
+.sheet.on .peek svg{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+.sheet.on .peek path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease forwards}
+.sheet.on .peek path:nth-child(n+4){animation-delay:.12s}.sheet.on .peek path:nth-child(n+7){animation-delay:.3s}
+.sheet.on #sh-body{animation:fadein .35s ease .95s both}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}80%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes peekout{to{opacity:0;visibility:hidden}}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.peek{display:none}}
+.splash{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:0;padding:24px;background:radial-gradient(34% 22% at 28% 45%,#f39fe3 0,rgb(243 159 227/0) 100%),radial-gradient(34% 22% at 72% 45%,#f39fe3 0,rgb(243 159 227/0) 100%),#f9d9f7;cursor:pointer;transition:opacity .45s}
+.splash.out{opacity:0;pointer-events:none}
+.splash .eyes{width:min(86vw,360px);overflow:visible;animation:pop .6s cubic-bezier(.2,1.6,.4,1) 1.25s both}
+.splash .eyes path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease forwards}
+.splash .eyes path:nth-child(2),.splash .eyes path:nth-child(3){animation-delay:.2s}.splash .eyes path:nth-child(4){animation-delay:.3s}.splash .eyes path:nth-child(5),.splash .eyes path:nth-child(6){animation-delay:.45s}.splash .eyes path:nth-child(n+7){animation-delay:.8s;animation-duration:.4s}
+.splash .ttl{width:min(90vw,380px);margin-top:22px;animation:rise .6s cubic-bezier(.2,1.5,.4,1) 1.05s both}
+.splash .sub{color:#41c5f0;font-weight:600;font-size:13px;margin-top:10px;animation:fadein .5s ease 1.5s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.85)}to{opacity:1;transform:none}}
+
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px 6px 6px;font-size:14px;font-weight:600;color:var(--tokink)}
+.pill b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--tokink);background:#fff}
+.pill b svg{width:11px;height:11px}
+.x{border:0;background:var(--line);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:18px}
+.lab{font-size:13px;color:var(--soft);margin:18px 0 8px}
+.tc{border-radius:22px;padding:18px;color:var(--tokink);display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}
+.tc svg{width:104px;height:104px}
+.tc h2{font-weight:600;font-size:22px;line-height:1.15}
+.tc .na{font-size:16px;margin-top:4px}
+.tc .co{font-size:14px;opacity:.75;margin-top:2px}
+.tc .fx{grid-column:1/-1;font-size:15px;line-height:1.5;text-wrap:pretty;border-top:1px solid rgb(74 64 72/.15);padding-top:12px}
+.tc .wh{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;margin-top:-4px}
+.ghostcard{border:1.5px dashed var(--line);border-radius:22px;padding:18px;font-size:15px;color:var(--soft)}
+</style>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h"><div class="peek" aria-hidden="true"><svg class="eyes" viewBox="30 60 770 290"><path pathLength="1" d="M343 196C338 159 332 134 325 124C298 86 232 69 212 68C191 66 162 80 132 98C109 111 85 127 70 146C62 156 53 170 44 185C38 196 41 212 48 232C59 259 120 286 157 299C176 306 200 291 241 277C274 267 293 250 315 229C330 210 343 196 348 185C350 180 350 175 350 171"/><path pathLength="1" d="M158 90C195 123 216 147 220 159C228 184 217 206 185 258C178 270 169 270 163 270C137 272 110 243 104 227C97 206 106 178 110 156C111 150 115 145 120 142C132 136 151 144 166 155C173 160 173 165 173 169C172 179 158 202 140 231C130 246 117 247 106 247C83 247 91 202 95 176C96 167 105 156 111 149C117 143 123 142 127 143C132 144 135 146 138 150C145 160 146 173 142 190C139 201 128 216 121 225C115 233 110 234 106 232C101 229 96 223 95 217C85 190 125 160 135 156C143 153 154 160 161 168C167 174 154 191 144 206C140 211 135 212 129 212C117 211 106 206 98 199C78 181 104 144 112 136C120 127 136 127 148 126C157 125 168 134 178 146C182 151 182 155 182 160C182 168 170 189 152 215C144 227 128 223 115 221C104 219 96 206 90 190C83 171 90 155 93 146C96 137 104 130 113 126C122 122 132 122 143 123C160 125 176 142 188 154C218 183 194 244 165 291C152 313 129 313 118 315C106 317 92 309 79 300C58 287 67 248 72 221C76 201 90 181 113 157C125 145 148 145 170 144C188 144 201 157 212 171C227 193 221 220 216 234C211 250 197 264 183 277C172 287 157 283 146 280C134 277 126 266 121 254C110 230 118 203 126 177C134 151 155 133 168 124C178 118 192 119 207 120C219 121 227 132 232 142C238 154 236 175 228 204C218 240 195 259 183 265C161 277 141 262 121 250C104 240 106 211 108 189C109 180 118 165 130 148C136 140 143 138 150 140C167 142 177 156 182 168C194 195 174 219 163 235C159 241 154 242 149 241C137 240 127 235 120 231C114 227 114 215 117 200C124 171 145 154 154 152C165 148 175 160 180 170C203 208 130 270 117 275C100 281 84 274 76 268C67 262 61 240 55 214C45 166 110 107 128 99C145 92 167 109 181 120C199 134 182 167 179 191C177 203 166 221 152 239C146 246 137 245 131 243C124 242 120 237 117 232C106 208 117 188 125 161C131 144 142 132 153 122C159 117 168 113 178 113C187 114 197 120 203 129C234 179 187 241 176 255C172 260 166 256 164 253C155 238 165 212 174 188C178 177 184 165 193 153C201 144 217 147 229 151C241 154 252 168 261 185C281 225 247 272 227 291C217 300 204 301 194 301C181 301 167 290 155 280C150 275 148 269 146 263C144 257 142 251 141 245"/><path pathLength="1" d="M41 209C76 174 100 154 113 150C138 143 160 154 210 188C222 196 222 205 222 210C223 237 193 263 176 268C155 275 127 265 106 260C100 259 95 255 92 249C86 237 95 219 107 203C111 197 117 197 121 197C131 198 154 213 182 232C196 243 197 256 196 267C196 290 151 280 126 276C116 274 105 265 99 258C93 252 92 247 93 242C94 238 97 234 101 231C111 225 124 224 141 229C152 233 167 244 175 251C183 258 184 262 181 267C179 271 172 276 167 277C139 286 110 245 106 235C103 226 112 216 119 209C126 203 143 217 156 228C162 232 162 237 162 243C161 255 156 266 149 273C129 293 94 265 86 258C77 249 77 233 77 221C76 211 86 201 98 192C103 188 108 187 112 188C120 188 141 201 166 220C178 228 173 244 171 257C169 268 156 276 139 281C120 288 104 280 95 277C86 273 80 265 76 256C72 247 73 237 74 226C76 208 94 194 106 182C136 153 197 179 243 209C264 223 263 246 265 258C266 269 258 283 249 296C235 316 196 306 170 300C149 295 130 281 107 257C95 244 96 222 96 200C96 181 110 169 124 159C147 144 173 151 188 157C203 163 217 177 229 191C239 203 234 217 231 228C227 240 216 248 204 252C180 263 153 254 128 245C102 235 84 214 76 201C70 190 72 176 74 162C75 149 86 142 96 138C108 132 130 135 158 144C193 154 211 178 218 191C229 213 213 233 200 252C189 268 161 266 139 263C130 262 115 252 98 239C91 233 89 226 91 219C94 203 108 193 120 188C148 178 171 198 186 209C193 214 193 219 192 224C190 235 185 245 181 252C176 259 165 257 150 254C121 247 105 225 103 216C100 205 112 196 122 190C161 169 221 244 225 257C230 274 223 290 217 298C210 307 188 312 162 317C114 325 57 258 50 240C43 223 61 202 72 188C87 170 119 189 143 192C155 194 172 206 190 221C197 227 196 236 194 242C192 248 188 253 182 256C158 266 138 254 111 245C94 239 83 227 73 216C68 210 65 200 65 191C66 181 73 172 82 166C133 137 194 186 207 197C212 202 208 207 204 209C189 217 163 206 140 197C129 193 117 186 106 176C97 168 101 153 105 141C109 128 123 118 140 110C181 91 226 127 244 148C254 158 253 171 253 181C253 194 242 207 232 219C226 224 220 226 214 228C208 230 202 231 196 232"/><path pathLength="1" d="M584 96C632 119 686 156 729 195C745 209 746 213 746 218C749 239 740 260 733 276C720 306 681 334 666 338C636 347 582 327 560 317C542 309 516 287 504 269C494 254 501 230 506 209C513 177 553 151 568 142C580 135 592 130 601 128C605 127 609 127 619 133"/><path pathLength="1" d="M642 145C620 151 602 187 596 242C594 263 607 272 615 276C623 279 629 279 636 277C691 260 729 183 729 175C728 164 724 155 716 149C709 143 694 142 675 141C660 141 647 147 631 160C609 178 601 200 601 212C602 235 628 253 648 265C655 270 664 267 674 263C712 246 724 205 728 187C732 170 694 160 673 156C649 152 626 173 604 199C596 209 599 224 604 238C609 252 631 269 655 288C683 309 719 294 738 285C764 273 777 241 783 214C785 202 770 188 752 173C741 164 720 162 692 161C650 161 627 216 625 229C623 246 647 266 670 283C685 294 700 288 711 284C743 271 754 245 756 237C759 220 733 203 712 190C684 174 653 189 623 202C602 211 598 232 599 240C600 249 615 261 635 277C649 287 664 286 677 283C693 278 710 262 725 244C731 237 733 230 728 222C715 201 694 193 684 191C666 187 646 199 635 209C633 211 633 216 640 224C661 249 686 260 697 257C703 255 706 249 708 245C709 240 708 237 705 233C698 225 689 220 678 217C671 215 659 216 651 219C642 223 637 229 636 234C634 244 648 253 661 263C666 267 670 267 678 265C698 260 715 246 720 234C722 228 712 222 706 218C696 212 687 213 681 215C677 216 676 219 677 222C678 224 682 227 687 227C692 227 697 225 705 218C712 211 723 199 721 187C718 159 687 149 676 146C670 144 663 146 658 149C653 151 650 155 649 159C648 167 658 176 668 182C672 185 677 185 682 182C686 179 692 172 692 167C692 161 687 157 682 153"/><path pathLength="1" d="M763 189C759 166 724 146 669 137C648 134 639 146 635 154C630 161 630 167 632 174C645 231 720 274 728 273C739 273 749 269 755 262C761 255 764 241 765 221C766 207 761 193 749 177C732 154 711 144 699 144C676 143 657 168 643 187C638 194 640 204 644 214C658 252 698 267 716 272C733 277 746 240 751 219C756 195 736 171 711 148C702 139 687 141 673 145C659 150 641 170 620 193C597 219 609 256 618 276C628 302 659 318 686 325C697 328 713 314 729 296C738 286 742 265 744 237C747 195 693 169 680 167C663 163 642 187 624 209C612 223 617 237 621 249C632 281 657 294 665 297C682 301 700 276 714 256C732 229 719 197 708 166C700 145 679 140 671 140C662 140 649 154 632 173C621 187 621 202 624 215C627 232 643 249 659 265C666 272 673 274 681 270C703 259 712 238 715 228C720 210 710 190 700 178C698 175 693 175 684 182C659 202 646 225 648 237C650 242 656 247 660 248C664 250 668 249 672 246C680 240 686 231 690 220C692 213 691 202 688 193C686 184 680 178 674 177C665 174 655 188 645 200C640 205 640 209 641 217C645 238 658 256 670 261C676 264 683 254 686 248C693 239 692 229 691 223C690 220 687 218 685 218C682 219 679 224 679 228C678 233 680 238 687 247C693 255 705 266 717 265C744 264 756 233 760 222C762 216 761 210 758 205C756 200 753 196 749 195C741 193 732 203 725 212C721 216 721 221 724 226C727 231 733 237 738 237C744 238 748 233 753 228"/><path pathLength="1" d="M401 190C405 174 407 171 410 166C414 161 430 162 448 164C455 164 458 168 460 171C461 174 462 177 463 180C463 183 463 186 460 188C453 189 444 188 434 187C428 187 419 187 410 187"/><path pathLength="1" d="M445 224C436 266 432 279 423 285C420 288 416 287 413 285C403 265 397 248 393 236C391 229 388 222 384 210"/></svg></div><div id="sh-body"></div></div>
+<div class="splash" id="splash" aria-hidden="true"><svg class="eyes" viewBox="30 60 770 290"><path pathLength="1" d="M343 196C338 159 332 134 325 124C298 86 232 69 212 68C191 66 162 80 132 98C109 111 85 127 70 146C62 156 53 170 44 185C38 196 41 212 48 232C59 259 120 286 157 299C176 306 200 291 241 277C274 267 293 250 315 229C330 210 343 196 348 185C350 180 350 175 350 171"/><path pathLength="1" d="M158 90C195 123 216 147 220 159C228 184 217 206 185 258C178 270 169 270 163 270C137 272 110 243 104 227C97 206 106 178 110 156C111 150 115 145 120 142C132 136 151 144 166 155C173 160 173 165 173 169C172 179 158 202 140 231C130 246 117 247 106 247C83 247 91 202 95 176C96 167 105 156 111 149C117 143 123 142 127 143C132 144 135 146 138 150C145 160 146 173 142 190C139 201 128 216 121 225C115 233 110 234 106 232C101 229 96 223 95 217C85 190 125 160 135 156C143 153 154 160 161 168C167 174 154 191 144 206C140 211 135 212 129 212C117 211 106 206 98 199C78 181 104 144 112 136C120 127 136 127 148 126C157 125 168 134 178 146C182 151 182 155 182 160C182 168 170 189 152 215C144 227 128 223 115 221C104 219 96 206 90 190C83 171 90 155 93 146C96 137 104 130 113 126C122 122 132 122 143 123C160 125 176 142 188 154C218 183 194 244 165 291C152 313 129 313 118 315C106 317 92 309 79 300C58 287 67 248 72 221C76 201 90 181 113 157C125 145 148 145 170 144C188 144 201 157 212 171C227 193 221 220 216 234C211 250 197 264 183 277C172 287 157 283 146 280C134 277 126 266 121 254C110 230 118 203 126 177C134 151 155 133 168 124C178 118 192 119 207 120C219 121 227 132 232 142C238 154 236 175 228 204C218 240 195 259 183 265C161 277 141 262 121 250C104 240 106 211 108 189C109 180 118 165 130 148C136 140 143 138 150 140C167 142 177 156 182 168C194 195 174 219 163 235C159 241 154 242 149 241C137 240 127 235 120 231C114 227 114 215 117 200C124 171 145 154 154 152C165 148 175 160 180 170C203 208 130 270 117 275C100 281 84 274 76 268C67 262 61 240 55 214C45 166 110 107 128 99C145 92 167 109 181 120C199 134 182 167 179 191C177 203 166 221 152 239C146 246 137 245 131 243C124 242 120 237 117 232C106 208 117 188 125 161C131 144 142 132 153 122C159 117 168 113 178 113C187 114 197 120 203 129C234 179 187 241 176 255C172 260 166 256 164 253C155 238 165 212 174 188C178 177 184 165 193 153C201 144 217 147 229 151C241 154 252 168 261 185C281 225 247 272 227 291C217 300 204 301 194 301C181 301 167 290 155 280C150 275 148 269 146 263C144 257 142 251 141 245"/><path pathLength="1" d="M41 209C76 174 100 154 113 150C138 143 160 154 210 188C222 196 222 205 222 210C223 237 193 263 176 268C155 275 127 265 106 260C100 259 95 255 92 249C86 237 95 219 107 203C111 197 117 197 121 197C131 198 154 213 182 232C196 243 197 256 196 267C196 290 151 280 126 276C116 274 105 265 99 258C93 252 92 247 93 242C94 238 97 234 101 231C111 225 124 224 141 229C152 233 167 244 175 251C183 258 184 262 181 267C179 271 172 276 167 277C139 286 110 245 106 235C103 226 112 216 119 209C126 203 143 217 156 228C162 232 162 237 162 243C161 255 156 266 149 273C129 293 94 265 86 258C77 249 77 233 77 221C76 211 86 201 98 192C103 188 108 187 112 188C120 188 141 201 166 220C178 228 173 244 171 257C169 268 156 276 139 281C120 288 104 280 95 277C86 273 80 265 76 256C72 247 73 237 74 226C76 208 94 194 106 182C136 153 197 179 243 209C264 223 263 246 265 258C266 269 258 283 249 296C235 316 196 306 170 300C149 295 130 281 107 257C95 244 96 222 96 200C96 181 110 169 124 159C147 144 173 151 188 157C203 163 217 177 229 191C239 203 234 217 231 228C227 240 216 248 204 252C180 263 153 254 128 245C102 235 84 214 76 201C70 190 72 176 74 162C75 149 86 142 96 138C108 132 130 135 158 144C193 154 211 178 218 191C229 213 213 233 200 252C189 268 161 266 139 263C130 262 115 252 98 239C91 233 89 226 91 219C94 203 108 193 120 188C148 178 171 198 186 209C193 214 193 219 192 224C190 235 185 245 181 252C176 259 165 257 150 254C121 247 105 225 103 216C100 205 112 196 122 190C161 169 221 244 225 257C230 274 223 290 217 298C210 307 188 312 162 317C114 325 57 258 50 240C43 223 61 202 72 188C87 170 119 189 143 192C155 194 172 206 190 221C197 227 196 236 194 242C192 248 188 253 182 256C158 266 138 254 111 245C94 239 83 227 73 216C68 210 65 200 65 191C66 181 73 172 82 166C133 137 194 186 207 197C212 202 208 207 204 209C189 217 163 206 140 197C129 193 117 186 106 176C97 168 101 153 105 141C109 128 123 118 140 110C181 91 226 127 244 148C254 158 253 171 253 181C253 194 242 207 232 219C226 224 220 226 214 228C208 230 202 231 196 232"/><path pathLength="1" d="M584 96C632 119 686 156 729 195C745 209 746 213 746 218C749 239 740 260 733 276C720 306 681 334 666 338C636 347 582 327 560 317C542 309 516 287 504 269C494 254 501 230 506 209C513 177 553 151 568 142C580 135 592 130 601 128C605 127 609 127 619 133"/><path pathLength="1" d="M642 145C620 151 602 187 596 242C594 263 607 272 615 276C623 279 629 279 636 277C691 260 729 183 729 175C728 164 724 155 716 149C709 143 694 142 675 141C660 141 647 147 631 160C609 178 601 200 601 212C602 235 628 253 648 265C655 270 664 267 674 263C712 246 724 205 728 187C732 170 694 160 673 156C649 152 626 173 604 199C596 209 599 224 604 238C609 252 631 269 655 288C683 309 719 294 738 285C764 273 777 241 783 214C785 202 770 188 752 173C741 164 720 162 692 161C650 161 627 216 625 229C623 246 647 266 670 283C685 294 700 288 711 284C743 271 754 245 756 237C759 220 733 203 712 190C684 174 653 189 623 202C602 211 598 232 599 240C600 249 615 261 635 277C649 287 664 286 677 283C693 278 710 262 725 244C731 237 733 230 728 222C715 201 694 193 684 191C666 187 646 199 635 209C633 211 633 216 640 224C661 249 686 260 697 257C703 255 706 249 708 245C709 240 708 237 705 233C698 225 689 220 678 217C671 215 659 216 651 219C642 223 637 229 636 234C634 244 648 253 661 263C666 267 670 267 678 265C698 260 715 246 720 234C722 228 712 222 706 218C696 212 687 213 681 215C677 216 676 219 677 222C678 224 682 227 687 227C692 227 697 225 705 218C712 211 723 199 721 187C718 159 687 149 676 146C670 144 663 146 658 149C653 151 650 155 649 159C648 167 658 176 668 182C672 185 677 185 682 182C686 179 692 172 692 167C692 161 687 157 682 153"/><path pathLength="1" d="M763 189C759 166 724 146 669 137C648 134 639 146 635 154C630 161 630 167 632 174C645 231 720 274 728 273C739 273 749 269 755 262C761 255 764 241 765 221C766 207 761 193 749 177C732 154 711 144 699 144C676 143 657 168 643 187C638 194 640 204 644 214C658 252 698 267 716 272C733 277 746 240 751 219C756 195 736 171 711 148C702 139 687 141 673 145C659 150 641 170 620 193C597 219 609 256 618 276C628 302 659 318 686 325C697 328 713 314 729 296C738 286 742 265 744 237C747 195 693 169 680 167C663 163 642 187 624 209C612 223 617 237 621 249C632 281 657 294 665 297C682 301 700 276 714 256C732 229 719 197 708 166C700 145 679 140 671 140C662 140 649 154 632 173C621 187 621 202 624 215C627 232 643 249 659 265C666 272 673 274 681 270C703 259 712 238 715 228C720 210 710 190 700 178C698 175 693 175 684 182C659 202 646 225 648 237C650 242 656 247 660 248C664 250 668 249 672 246C680 240 686 231 690 220C692 213 691 202 688 193C686 184 680 178 674 177C665 174 655 188 645 200C640 205 640 209 641 217C645 238 658 256 670 261C676 264 683 254 686 248C693 239 692 229 691 223C690 220 687 218 685 218C682 219 679 224 679 228C678 233 680 238 687 247C693 255 705 266 717 265C744 264 756 233 760 222C762 216 761 210 758 205C756 200 753 196 749 195C741 193 732 203 725 212C721 216 721 221 724 226C727 231 733 237 738 237C744 238 748 233 753 228"/><path pathLength="1" d="M401 190C405 174 407 171 410 166C414 161 430 162 448 164C455 164 458 168 460 171C461 174 462 177 463 180C463 183 463 186 460 188C453 189 444 188 434 187C428 187 419 187 410 187"/><path pathLength="1" d="M445 224C436 266 432 279 423 285C420 288 416 287 413 285C403 265 397 248 393 236C391 229 388 222 384 210"/></svg><img class="ttl" src="assets/title.png" alt=""><p class="sub">Cultural Phonics: Basic Literacy for Adults</p></div>
+</div>
+
+<script>
+{
+const SH={"flower": {"d": "M89.4 16.0 L88.2 12.2 L87.1 9.9 L85.6 7.7 L83.0 4.9 L79.8 2.6 L77.5 1.5 L73.7 0.3 L69.8 -0.1 L66.0 0.3 L61.0 2.0 L57.7 4.1 L54.9 6.7 L52.6 9.9 L51.0 13.4 L50.1 17.2 L50.1 22.1 L47.6 19.5 L44.4 17.3 L42.1 16.1 L38.4 15.0 L35.8 14.6 L31.9 14.8 L28.1 15.6 L24.5 17.3 L21.4 19.5 L17.9 23.4 L15.6 28.1 L14.6 33.2 L14.8 37.1 L16.1 42.1 L18.7 46.6 L22.1 50.1 L18.5 50.0 L14.7 50.6 L11.0 52.0 L7.7 54.1 L4.9 56.7 L3.3 58.8 L1.5 62.2 L0.3 66.0 L-0.1 69.8 L0.6 75.0 L2.0 78.6 L4.9 83.0 L7.7 85.6 L12.2 88.2 L17.2 89.6 L22.1 89.6 L18.7 93.1 L16.6 96.4 L15.3 100.0 L14.6 103.9 L14.8 107.8 L15.6 111.6 L17.3 115.1 L19.5 118.3 L22.4 121.0 L25.7 123.0 L29.3 124.4 L34.5 125.1 L39.6 124.4 L43.3 123.0 L46.6 121.0 L50.1 117.5 L50.0 121.1 L50.6 125.0 L52.0 128.6 L54.1 132.0 L56.7 134.8 L59.9 137.1 L62.2 138.2 L66.0 139.4 L71.1 139.7 L75.0 139.1 L79.8 137.1 L83.0 134.8 L85.6 132.0 L88.2 127.5 L89.6 122.4 L89.6 117.5 L93.1 121.0 L96.4 123.0 L100.0 124.4 L103.9 125.1 L107.8 124.9 L111.6 124.0 L115.1 122.4 L118.3 120.2 L121.0 117.3 L123.6 112.8 L124.7 109.1 L125.1 105.2 L124.4 100.0 L123.0 96.4 L121.0 93.1 L117.5 89.6 L121.1 89.7 L125.0 89.1 L128.6 87.7 L132.0 85.6 L134.8 83.0 L137.1 79.8 L138.2 77.5 L139.4 73.7 L139.7 68.5 L139.1 64.7 L137.1 59.9 L134.8 56.7 L132.0 54.1 L127.5 51.5 L122.4 50.1 L117.5 50.1 L121.0 46.6 L123.0 43.3 L124.4 39.6 L125.1 35.8 L124.9 31.9 L124.0 28.1 L122.4 24.5 L120.2 21.4 L117.3 18.7 L112.8 16.1 L109.1 15.0 L105.2 14.6 L101.3 15.0 L96.4 16.6 L93.1 18.7 L89.6 22.1 L89.4 16.0Z", "w": 139.68, "h": 139.68, "b": [-0.1, -0.1, 139.7, 139.7]}, "hex": {"d": "M124.3 22.4 L121.9 15.5 L119.1 10.9 L116.7 8.1 L113.9 5.7 L109.3 2.9 L104.2 0.9 L100.6 0.2 L93.3 0.2 L86.3 2.1 L80.0 5.7 L77.3 8.1 L73.9 12.2 L69.2 6.9 L64.8 3.7 L58.1 0.9 L52.7 0.1 L47.2 0.2 L40.2 2.1 L35.4 4.7 L30.0 9.5 L26.8 13.9 L25.2 17.2 L23.3 24.2 L23.3 31.5 L24.0 35.0 L25.9 40.0 L20.6 40.9 L15.5 42.8 L10.9 45.7 L6.9 49.4 L3.7 53.8 L2.1 57.1 L0.5 62.3 L0.0 67.8 L0.5 73.2 L2.1 78.4 L3.7 81.7 L6.9 86.1 L10.9 89.8 L15.5 92.7 L20.6 94.6 L25.9 95.5 L24.0 100.5 L23.3 104.0 L23.1 107.7 L23.6 113.1 L24.5 116.6 L26.8 121.6 L30.0 126.0 L32.5 128.6 L37.0 131.8 L41.9 134.0 L49.1 135.4 L54.5 135.3 L59.8 134.0 L64.8 131.8 L69.2 128.6 L73.9 123.3 L78.6 128.6 L84.7 132.6 L89.8 134.6 L97.0 135.5 L102.4 135.0 L109.3 132.6 L113.9 129.8 L117.9 126.0 L120.1 123.1 L122.7 118.3 L124.6 111.3 L124.6 104.0 L123.9 100.5 L122.0 95.5 L127.2 94.6 L132.3 92.7 L135.5 90.9 L139.7 87.4 L143.2 83.2 L145.7 78.4 L147.3 73.2 L147.8 69.6 L147.6 64.1 L146.4 58.8 L144.1 53.8 L141.0 49.4 L137.0 45.7 L132.3 42.8 L127.2 40.9 L122.0 40.0 L123.9 35.0 L124.6 31.5 L124.8 27.8 L124.3 22.4Z", "w": 147.86, "h": 135.5, "b": [0.0, 0.1, 147.8, 135.5]}, "square": {"d": "M45.4 8.9 L40.3 4.4 L34.2 1.4 L27.6 0.1 L20.9 0.6 L14.5 2.7 L8.9 6.5 L4.4 11.6 L1.4 17.6 L0.6 20.9 L0.1 25.9 L0.3 29.3 L1.4 34.2 L3.5 38.8 L5.4 41.7 L8.9 45.4 L11.7 47.5 L7.6 50.9 L3.5 56.2 L1.4 60.8 L0.1 67.4 L0.6 74.2 L2.7 80.6 L6.5 86.2 L11.7 90.8 L7.6 94.1 L4.4 98.0 L2.0 102.5 L0.6 107.3 L0.1 112.4 L0.6 117.4 L2.0 122.3 L4.4 126.7 L8.9 131.8 L13.0 134.7 L17.6 136.8 L24.2 138.2 L31.0 137.7 L37.4 135.5 L43.0 131.8 L47.5 126.5 L50.9 130.6 L56.2 134.7 L60.8 136.8 L67.4 138.2 L74.2 137.7 L80.6 135.5 L86.2 131.8 L90.8 126.5 L94.1 130.6 L98.0 133.9 L102.5 136.2 L107.3 137.7 L112.4 138.2 L117.4 137.7 L122.3 136.2 L126.7 133.9 L130.6 130.6 L134.7 125.3 L136.8 120.7 L138.2 114.1 L137.7 107.3 L135.5 100.9 L131.8 95.3 L126.5 90.8 L130.6 87.4 L134.7 82.1 L136.8 77.4 L138.2 70.8 L137.7 64.1 L135.5 57.7 L131.8 52.1 L126.5 47.5 L130.6 44.2 L133.9 40.3 L136.2 35.8 L137.7 31.0 L138.2 25.9 L137.7 20.9 L136.2 16.0 L133.9 11.6 L129.4 6.5 L123.8 2.7 L117.4 0.6 L112.4 0.1 L105.7 1.0 L99.4 3.5 L94.1 7.6 L90.8 11.7 L87.4 7.6 L82.1 3.5 L77.4 1.4 L70.8 0.1 L64.1 0.6 L57.7 2.7 L52.1 6.5 L47.5 11.7 L45.4 8.9Z", "w": 138.28, "h": 138.28, "b": [0.1, 0.1, 138.2, 138.2]}}, FR={"1": [0.7461, 0.8237], "2": [0.6787, 0.7217], "3": [0.6167, 0.7744], "4": [0.7397, 0.7231], "5": [0.7275, 0.625], "6": [0.6055, 0.6343], "7": [0.7891, 0.5967], "8": [0.8037, 0.6221], "9": [0.6675, 0.6689], "10": [0.6948, 0.6626], "11": [0.7607, 0.6533], "12": [0.6953, 0.5933], "13": [0.7114, 0.7578], "14": [0.5537, 0.6357], "15": [0.5635, 0.7197]};
+const STR=[{k:'B',l:'Bb',c:'#faddfc'},{k:'C',l:'Cç',c:'#fdf1a6'},{k:'D',l:'Dd',c:'#c3e5fb'},{k:'M',l:'Mm',c:'#d6f1df'},{k:'S',l:'Ss',c:'#e9defa'}];
+const SLOT=[{s:'flower',w:'flower',cat:'Characters & people'},{s:'hex',w:'hexagon',cat:'Snacks & drinks'},{s:'square',w:'square',cat:'Cultural objects'}];
+const T=[
+{n:'BoBoiBoy',c:'Malaysia',d:'orange cap with a yellow lightning bolt, a boy’s face',f:'A beloved Malaysian animated superhero who uses elemental powers to defend Earth from cocoa-obsessed aliens, recognized by almost every kid across Southeast Asia.'},
+{n:'Banana Mat Uyu',na:'바나나맛우유',nl:'ko',c:'Korea',d:'pale yellow jar-shaped bottle with a green lid',f:'South Korea’s iconic 1974 banana-flavored milk sold in a chubby jar-shaped bottle, famously created to encourage nationwide dairy consumption and treasured as a bathhouse staple.'},
+{n:'Barbie',c:'United States',d:'woman with a blonde updo, red lips, earrings',f:'A 1959 American fashion doll known for her high ponytail and impossible proportions—not part of core global literacy, but fun trivia for North American collectors.',x:'Extra Credit: Regional Niche Media'},
+{n:'Chibi Maruko-chan',na:'ちびまる子ちゃん',nl:'ja',c:'Japan',d:'girl with a black bob haircut and pink cheeks',f:'Japan’s quintessential 1970s third-grader with a jagged bob haircut, whose everyday family misadventures have been a Sunday-evening television ritual for generations.'},
+{n:'Cendol',c:'Indonesia · Malaysia',d:'white bowl of green jelly strands with brown beans',f:'A classic Southeast Asian iced dessert of pandan-flavored green rice flour jelly, coconut milk, and palm sugar syrup, found at street stalls from Indonesia and Malaysia to Singapore.'},
+{n:'Chunlian',na:'春联',nl:'zh',c:'China',d:'red vertical paper strips with yellow dots and a diamond',f:'Traditional red paper couplets and diamond-shaped Fu (good fortune) calligraphy hung around doorways across China and the diaspora to welcome luck and renewal every Lunar New Year.'},
+{n:'Dobby',c:'UK / US',d:'pale elf with very large ears and a green cloth',f:'A sock-loving house-elf from a British boarding-school fantasy series—optional bonus material for Anglosphere bookworms.',x:'Extra Credit: Regional Niche Media'},
+{n:'Dabaitu',na:'大白兔',nl:'zh',c:'China',d:'two wrapped candies with blue and red writing and a rabbit',f:'Shanghai’s nostalgic White Rabbit creamy milk candy wrapped in edible rice paper and twisted blue-and-red wax paper, a household New Year treat across China since 1959.'},
+{n:'Daruma',na:'だるま',nl:'ja',c:'Japan',d:'round red doll with a stern face',f:'A hollow, round Japanese papier-mâché wishing doll modeled after Bodhidharma that always bounces upright, whose eyes are painted in one at a time to set and celebrate a goal.'},
+{n:'Motu Patlu',na:'मोटू पतलू',nl:'hi',c:'India',d:'two bald men, one with a moustache, one with red glasses',f:'India’s iconic slapstick cartoon duo—one samosa-loving strongman and his clever bespectacled best friend—who keep the fictional town of Furfuri Nagar in constant chaos.'},
+{n:'Mì Hảo Hảo',nl:'vi',c:'Vietnam',d:'pink instant-noodle packet',f:'Vietnam’s bestselling pink-packaged hot-and-sour shrimp instant noodles, an indispensable late-night dorm and street-side staple across the country since 2000.'},
+{n:'Majiang',na:'麻将',nl:'zh',c:'China',d:'two cream tiles, one with a red character, one with a dot',f:'A four-player tile-based strategy game originating in 19th-century China, instantly recognizable by its clacking ivory-toned tiles like Red Dragon (Zhong) and One-Circle (Yi Tong).'},
+{n:'Sun Wukong',na:'孙悟空',nl:'zh',c:'China',d:'monkey face with a green headband and ribbons',f:'The rebellious Monkey King of the 16th-century Chinese classic Journey to the West, wielding a size-shifting golden staff and a tight golden headband that has inspired countless adaptations across Asia.'},
+{n:'Sữa Ông Thọ',nl:'vi',c:'Vietnam',d:'tin can with an “Ông Thọ” label',f:'Vietnam’s ubiquitous Longevity Brand sweetened condensed milk sold in a red-and-white tin, the essential sweet base behind traditional Vietnamese iced drip coffee (cà phê sữa đá).'},
+{n:'Songkok',c:'Malaysia · Indonesia',d:'dark blue brimless cap with a diamond band, on a head',f:'A traditional black velvet brimless cap worn by men across Indonesia, Malaysia, and Brunei for formal occasions, religious gatherings, and national ceremonies.'}
+].map((t,i)=>({...t,i,s:STR[Math.floor(i/3)],slot:SLOT[i%3],img:`assets/t${String(i+1).padStart(2,'0')}.webp`}));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ICO={ok:'<svg viewBox="0 0 14 14"><path d="M2.5 7.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',no:'<svg viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',empty:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>'};
+function tok(t,opt={}){const s=SH[t.slot.s],w=s.w,h=s.h,f=FR[t.i+1],aw=f[0]*139.68,ah=f[1]*139.68;
+  return `<svg viewBox="-3 -3 ${w+6} ${h+6}" ${opt.cls?`class="${opt.cls}"`:''} aria-hidden="true"><path d="${s.d}" fill="#fff" stroke="#4a4048" stroke-width="${opt.sw||1}"/>${t.img?`<image href="${t.img}" x="${(w-aw)/2}" y="${(h-ah)/2}" width="${aw}" height="${ah}"/>`:''}</svg>`}
+function well(slot,fill){const s=SH[slot.s];return `<svg viewBox="-3 -3 ${s.w+6} ${s.h+6}" aria-hidden="true"><path d="${s.d}" fill="${fill||'#fffcf4'}" stroke="#4a4048" stroke-width="3"/></svg>`}
+const fx=t=>{const w=esc(t.f).split(' ');const tail=w.splice(-2).join('&nbsp;');return (t.x?`<span class="xc">${esc(t.x)}</span><br>`:'')+[...w,tail].join(' ')};
+const nat=t=>t.na?`<span lang="${t.nl}">${esc(t.na)}</span>`:'';
+const nm=t=>t.nl==='vi'?`<span lang="vi">${esc(t.n)}</span>`:esc(t.n);
+
+/* tabs */
+function tab(which){const c=which==='cards';$('#tab-cards').setAttribute('aria-selected',c);$('#tab-check').setAttribute('aria-selected',!c);$('#v-cards').style.display=c?'block':'none';$('#v-check').style.display=c?'none':'block';
+  const h=c?'':'check';if(location.hash.slice(1)!==h)history.replaceState(null,'',h?'#check':location.pathname+location.search)}
+$('#tab-cards').onclick=()=>tab('cards');$('#tab-check').onclick=()=>tab('check');
+if(location.hash==='#check')tab('check');
+
+/* flashcards */
+let filt='all',order=T.map(t=>t.i);
+const chips=$('#chips');
+chips.innerHTML=`<button class="chip" data-k="all" aria-pressed="true">All 15</button>`+STR.map(s=>`<button class="chip" data-k="${s.k}" aria-pressed="false"><i style="background:${s.c}"></i>${s.l}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));deck()};
+function deck(){const list=order.map(i=>T[i]).filter(t=>filt==='all'||t.s.k===filt);
+  $('#deck').innerHTML=list.map(t=>`<button class="fc" data-i="${t.i}" aria-label="${esc(t.n)} card, tap to flip"><div class="in">
+   <div class="face front" style="background:${t.s.c}"><div class="lt">${t.s.l}</div><div class="tk">${tok(t,{sw:.8})}</div></div>
+   <div class="face back" style="background:${t.s.c}"><div class="tg"><span>${t.s.l} · ${t.slot.cat}</span>${well(t.slot,'#fff')}</div>
+    <div><p class="nm">${nm(t)}</p>${t.na?`<p class="na">${nat(t)}</p>`:''}<p class="co">${esc(t.c)}</p><p class="fx">${fx(t)}</p></div></div></div></button>`).join('');
+  $('#deck').scrollLeft=0;count()}
+$('#deck').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip')};
+function cur(){const d=$('#deck');return Math.round(d.scrollLeft/(d.clientWidth+14))}
+function count(){const n=$('#deck').children.length;$('#cnt').textContent=`${Math.min(cur()+1,n)} / ${n}`}
+$('#deck').addEventListener('scroll',()=>{clearTimeout(window._ct);window._ct=setTimeout(count,60)},{passive:true});
+function go(dx){const d=$('#deck'),k=Math.max(0,Math.min(d.children.length-1,cur()+dx));d.children[k]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if($('#sheet').classList.contains('on')){if(e.key==='Escape')close();return}if($('#v-cards').style.display==='none')return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+$('#shuf').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}deck()};
+deck();
+
+/* check: preview strips */
+const WP=[[235,32.76],[396.73,34.85],[567.34,33.46]];
+$('#pv').innerHTML=STR.map(s=>`<div style="background:${s.c}"><span>${s.l}</span>${SLOT.map((k,j)=>{const h=SH[k.s];return `<svg viewBox="0 0 ${h.w} ${h.h}" style="left:${WP[j][0]/7.315}%;top:${WP[j][1]/2.052}%;width:${h.w/7.315}%" aria-hidden="true"><path d="${h.d}" fill="#fffcf4" stroke="#4a4048" stroke-width="1.6"/></svg>`}).join('')}</div>`).join('');
+
+let RES=null;
+const at=(k,slot)=>STR.findIndex(s=>s.k===k)*3+(slot-1);
+function grade(wells){const by={};for(const w of wells){const idx=at(String(w.strip).toUpperCase()[0],+w.slot);if(idx<0||idx>14||!(w.slot>=1&&w.slot<=3))continue;by[idx]={...w,idx}}
+  const out=[];for(let idx=0;idx<15;idx++){const w=by[idx]||{idx,token:0};const tk=+w.token||0;out.push({idx,x:+w.x,y:+w.y,r:+w.r,placed:tk?T[tk-1]:null,want:T[idx],st:!tk?'empty':tk-1===idx?'ok':'no',seen:by[idx]!=null})}return out}
+const LBL={ok:'Right spot',no:'Wrong spot',empty:'Nothing here yet'},BG={ok:'var(--ok)',no:'var(--no)',empty:'var(--hole)'};
+
+function showResult(src,wells){RES=grade(wells);$('#c-start').hidden=true;$('#c-res').hidden=false;
+  const st=$('#stage');st.classList.remove('busy');st.querySelector('.prog')?.remove();st.querySelectorAll('.mk').forEach(m=>m.remove());
+  const img=$('#photo');if(src)img.src=src;
+  const place=()=>{const W=img.clientWidth;RES.forEach(r=>{if(!r.seen||!(r.x>=0&&r.x<=1&&r.y>=0&&r.y<=1))return;const b=document.createElement('button');b.className='mk '+r.st;const sh=SH[SLOT[r.idx%3].s],d=Math.max(40,(r.r||.05)*2*W*1.08);
+    Object.assign(b.style,{left:r.x*100+'%',top:r.y*100+'%',width:d*sh.w/140+'px',height:d*sh.h/140+'px'});b.setAttribute('aria-label',`${STR[Math.floor(r.idx/3)].l} strip, spot ${r.idx%3+1}: ${LBL[r.st]}`);b.innerHTML=`<svg viewBox="0 0 ${sh.w} ${sh.h}" preserveAspectRatio="none">${r.st==='no'?`<path class="h" d="${sh.d}"/>`:''}<path class="o" d="${sh.d}"/></svg><b>${ICO[r.st]}</b>`;b.onclick=()=>open(r.idx);st.appendChild(b)})};
+  if(img.complete&&img.naturalWidth)place();else img.onload=place;
+  const ok=RES.filter(r=>r.st==='ok').length,miss=RES.filter(r=>r.st!=='ok');
+  $('#sum').innerHTML=`<div class="score"><p class="big">${ok}<span> / 15</span></p><div class="legend"><span><i style="background:var(--ok)"></i>right</span><span><i style="background:var(--no)"></i>wrong</span><span><i style="background:var(--hole)"></i>empty</span></div></div>
+   <p class="tap">Tap any token on the photo, or any row below.</p>
+   <div class="list">${STR.map((s,si)=>`<div><h3><i style="background:${s.c}"></i>${s.l}</h3><div class="rows">${[0,1,2].map(k=>{const r=RES[si*3+k];const t=r.placed;return `<button class="row" data-i="${r.idx}">${t?tok(t,{cls:'th'}):well(SLOT[k]).replace('<svg','<svg class="th"')}<span class="t">${t?nm(t):'Empty'}${r.st==='no'?`<small>Should be at ${t.s.l}</small>`:t?`<small>${t.slot.cat}</small>`:''}</span><span class="st" style="background:${BG[r.st]}">${ICO[r.st]}</span></button>`}).join('')}</div></div>`).join('')}</div>
+   <div class="again"><button class="btn solid" id="redo">Check another photo</button></div>`;
+  $('#sum').querySelectorAll('.row').forEach(b=>b.onclick=()=>open(+b.dataset.i));$('#redo').onclick=reset}
+function reset(){$('#c-res').hidden=true;$('#c-start').hidden=false;$('#cam').value='';$('#lib').value='';document.querySelectorAll('#c-start .err').forEach(e=>e.remove())}
+
+function card(t,wrong){return `<div class="tc" style="background:${t.s.c}">${tok(t)}<div><h2 id="sh-h">${nm(t)}</h2>${t.na?`<p class="na">${nat(t)}</p>`:''}<p class="co">${esc(t.c)}</p></div><div class="wh"><span>${t.slot.cat}</span><span>${wrong?`Should be at ${t.s.l}`:t.s.l}</span></div><p class="fx">${fx(t)}</p></div>`}
+function open(idx){const r=RES[idx];const loc=`${STR[Math.floor(idx/3)].l} strip`;
+  let h=`<div class="sh-top"><span class="pill" style="background:${BG[r.st]}"><b>${ICO[r.st]}</b>${LBL[r.st]}</span><button class="x" id="x" aria-label="Close">✕</button></div><p class="lab" style="margin-top:0">${loc}</p>`;
+  if(r.st==='ok')h+=card(r.want);
+  else{h+=`<p class="lab">On the board</p>`+(r.placed?card(r.placed,true):`<div class="ghostcard">This spot was left open.</div>`)+`<p class="lab">Belongs here</p>`+card(r.want)}
+  $('#sh-body').innerHTML=h;$('#x').onclick=close;$('#scrim').classList.add('on');const sh=$('#sheet');sh.classList.remove('on');void sh.offsetWidth;sh.classList.add('on');sh.scrollTop=0;setTimeout(()=>$('#x')?.focus({preventScroll:true}),1000)}
+function close(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
+$('#scrim').onclick=close;
+const sp=$('#splash');const endSplash=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)};sp.onclick=endSplash;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)sp.remove();else setTimeout(endSplash,3000);
+
+/* demo */
+$('#demo').onclick=async()=>{const j=await (await fetch('assets/demo.json')).json();showResult('assets/demo.jpg',j.wells)};
+
+/* photo → Claude */
+async function prep(file){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const m=1600,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return {blob,url:URL.createObjectURL(blob)}}
+function fail(msg){reset();const e=document.createElement('div');e.className='err';e.textContent=msg;$('#c-start').appendChild(e)}
+const PROMPT=list=>`You grade a children's letter-matching board from a photo.
+
+The board: five pastel letter strips. Pink strip "Bb", yellow "Cç", blue "Dd", green "Mm", lavender "Ss". Each strip has three wells, left to right after the letters: slot 1 flower-shaped well, slot 2 six-petal hexagon well, slot 3 four-sided petal square well. A token (white cut-out with a watercolour drawing) may sit in a well, or the well may be empty (cream). Strips may appear in any order, rotated, or at an angle; identify each strip by its letters and colour, not by position.
+
+The 15 tokens, numbered:
+${list}
+${'{REF}'}
+For every well you can see, report which token number is in it (0 if empty), and the centre of that well in the photo as fractions of the photo width (x) and height (y), plus its radius as a fraction of the photo width (r).
+
+Answer with JSON only, no prose: {"wells":[{"strip":"B","slot":1,"token":1,"x":0.31,"y":0.12,"r":0.06}, ...],"board":true}
+Use strip letters B, C, D, M, S. If the photo does not show this board at all, answer {"wells":[],"board":false}.`;
+let REF=null;
+async function read(file){if(!file)return;tab('check');const s=window.claude?await claude.use('sample'):null;
+  if(!s){fail('Photo checking isn’t switched on here yet. Try the example board in the meantime.');return}
+  const {blob,url}=await prep(file);
+  $('#c-start').hidden=true;$('#c-res').hidden=false;$('#sum').innerHTML='';const st=$('#stage');st.querySelectorAll('.mk').forEach(m=>m.remove());$('#photo').src=url;st.classList.add('busy');
+  const p=document.createElement('div');p.className='prog';p.innerHTML='Reading your board…<div class="bar"><i></i></div>';st.appendChild(p);
+  try{let n=1;try{const L=await s.limits();n=L.images===true?2:(+L.images||0)}catch(e){}
+    const imgs=[blob];let refNote='';
+    if(n>=2){REF=REF||await (await fetch('assets/ref.jpg')).blob();imgs.push(REF);refNote='\nImage 1 is the photo to grade. Image 2 is a reference sheet showing each token drawing with its number in the top-left corner; report coordinates for image 1 only.\n'}
+    const list=T.map((t,i)=>`${i+1}. ${t.n} — ${t.d}`).join('\n');
+    const out=await s(PROMPT(list).replace('{REF}',refNote),{images:imgs,modelTier:'complex'});
+    let j;try{j=JSON.parse(out.text.slice(out.text.indexOf('{'),out.text.lastIndexOf('}')+1))}catch(e){throw {message:'unreadable'}}
+    if(!j.board||!Array.isArray(j.wells)||!j.wells.length){fail('That photo doesn’t look like the board. Try again with all five strips in frame.');return}
+    showResult(null,j.wells)}
+  catch(e){const c=e&&e.code;fail(c==='not_granted'?'Photo reading needs your permission. Tap a photo button again to allow it.':c==='rate_limited'?'Too many photos at once. Wait a moment and try again.':'Couldn’t read that photo. Try again with more light and the whole board in frame.')}}
+$('#cam').onchange=e=>read(e.target.files[0]);$('#lib').onchange=e=>read(e.target.files[0]);
+}
+</script>
+</body>
+</html>
