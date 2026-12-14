@@ -30,9 +30,8 @@ header.wrap{padding-top:62px!important}}
 <body>
 
 <style>
-header.wrap{padding-top:42px;padding-bottom:18px}
-header h1{margin:0;width:199px;aspect-ratio:796/280;background:var(--ink);-webkit-mask:url(assets/hdr.png) center/contain no-repeat;mask:url(assets/hdr.png) center/contain no-repeat}
-header h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header.wrap{padding-top:28px;padding-bottom:18px}
+header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;padding:4px;border-radius:999px;background:var(--line)}
 .seg button{border:0;border-radius:999px;min-height:44px;background:transparent;font-weight:400;font-size:15px;cursor:pointer}
 .seg button[aria-selected=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.08)}
@@ -40,7 +39,7 @@ header h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(
 </style>
 <div class="phone" id="phone"><div class="scr" id="scr">
 <header class="wrap">
-  <h1><span>No, I haven’t seen it</span></h1>
+  <h1>No, I haven’t<br>seen it</h1>
   <div class="seg" role="tablist">
     <button role="tab" id="tab-cards" aria-selected="true">Flashcards</button>
     <button role="tab" id="tab-check" aria-selected="false">Check your board</button>
@@ -259,10 +258,10 @@ function deck(){const list=order.map(i=>T[i]).filter(t=>filt==='all'||t.s.k===fi
     <div><p class="nm">${nm(t)}</p>${t.na?`<p class="na">${nat(t)}</p>`:''}<p class="co">${esc(t.c)}</p><p class="fx">${fx(t)}</p></div></div></div></button>`).join('');
   $('#deck').scrollLeft=0;count()}
 $('#deck').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip')};
-function cur(){const d=$('#deck');return Math.round(d.scrollLeft/(d.clientWidth+14))}
+function cur(){const d=$('#deck'),m=d.getBoundingClientRect().left+d.clientWidth/2;let k=0,b=1e9;[...d.children].forEach((c,i)=>{const r=c.getBoundingClientRect(),x=Math.abs(r.left+r.width/2-m);if(x<b){b=x;k=i}});return k}
 function count(){const n=$('#deck').children.length;$('#cnt').textContent=`${Math.min(cur()+1,n)} / ${n}`}
 $('#deck').addEventListener('scroll',()=>{clearTimeout(window._ct);window._ct=setTimeout(count,60)},{passive:true});
-function go(dx){const d=$('#deck'),k=Math.max(0,Math.min(d.children.length-1,cur()+dx));d.children[k]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+let tgt=null;function go(dx){const d=$('#deck'),n=d.children.length;const base=tgt??cur();const k=Math.max(0,Math.min(n-1,base+dx));tgt=k;const c=d.children[k];if(c)d.scrollTo({left:c.offsetLeft-(d.clientWidth-c.offsetWidth)/2,behavior:'smooth'});clearTimeout(window._gt);window._gt=setTimeout(()=>{tgt=null},700)}
 $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
 document.addEventListener('keydown',e=>{if($('#sheet').classList.contains('on')){if(e.key==='Escape')close();return}if($('#v-cards').style.display==='none')return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 $('#shuf').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}deck()};
