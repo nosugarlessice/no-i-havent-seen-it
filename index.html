@@ -30,8 +30,9 @@ header.wrap{padding-top:62px!important}}
 <body>
 
 <style>
-header.wrap{padding-top:28px;padding-bottom:18px}
-header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+header.wrap{padding-top:42px;padding-bottom:18px}
+header h1{margin:0;width:199px;aspect-ratio:796/280;background:var(--ink);-webkit-mask:url(assets/hdr.png) center/contain no-repeat;mask:url(assets/hdr.png) center/contain no-repeat}
+header h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;padding:4px;border-radius:999px;background:var(--line)}
 .seg button{border:0;border-radius:999px;min-height:44px;background:transparent;font-weight:400;font-size:15px;cursor:pointer}
 .seg button[aria-selected=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.08)}
@@ -39,7 +40,7 @@ header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
 </style>
 <div class="phone" id="phone"><div class="scr" id="scr">
 <header class="wrap">
-  <h1>No, I haven’t<br>seen it</h1>
+  <h1><span>No, I haven’t seen it</span></h1>
   <div class="seg" role="tablist">
     <button role="tab" id="tab-cards" aria-selected="true">Flashcards</button>
     <button role="tab" id="tab-check" aria-selected="false">Check your board</button>
@@ -58,8 +59,8 @@ header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
 .fc.flip .in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--tokink);padding:26px;display:flex;flex-direction:column;text-align:left}
 .face .lt{font-weight:600;font-size:34px;line-height:1}
-.front .tk{flex:1;display:grid;place-items:center;padding:8px 6%}
-.front .tk svg{width:100%;max-width:330px;height:auto;filter:drop-shadow(0 3px 6px rgb(74 64 72/.12))}
+.front .tk{flex:1;display:grid;place-items:center}
+.front .tk svg{width:100%;height:auto;filter:drop-shadow(0 3px 6px rgb(74 64 72/.12))}
 .back{transform:rotateY(180deg);justify-content:space-between}
 .back .nm{font-weight:600;font-size:clamp(28px,8.5vw,40px);line-height:1.08;margin-top:auto}
 .back .na{font-size:20px;margin-top:10px}
@@ -94,8 +95,8 @@ header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
 #v-check{display:none;padding-bottom:60px}
 .drop{border-radius:28px;background:var(--card);border:1px solid var(--line);padding:18px}
 .drop .pv{display:grid;gap:8px;margin:4px auto 20px;width:82%}
-.drop .pv>div{position:relative;aspect-ratio:731.5/205.2;border-radius:999px;container-type:inline-size;color:#4a4048}
-.drop .pv span{position:absolute;left:16.7%;top:50%;transform:translate(-50%,-50%);font-weight:600;font-size:13.5cqw;line-height:1}
+.drop .pv>div{position:relative;aspect-ratio:268/71.8;border-radius:999px;container-type:inline-size;color:#4a4048}
+.drop .pv span{position:absolute;left:7%;top:50%;transform:translateY(-50%);font-weight:600;font-size:12.89cqw;line-height:1}
 .drop .pv svg{position:absolute;height:auto;overflow:visible}
 .drop p{font-size:16px;margin-bottom:18px}
 .drop .acts{display:grid;gap:10px}
@@ -163,21 +164,22 @@ header h1{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.01em}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;top:50%;width:min(calc(100% - 32px),420px);max-height:84%;overflow-y:auto;background:var(--bg);border-radius:28px;padding:18px 18px 20px;transform:translate(-50%,-50%) scale(.92);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s .25s;box-shadow:0 18px 50px rgb(30 24 28/.25);scrollbar-width:none}
 .sheet.on{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1.25),opacity .2s}
+.sheet:not(.anim) .peek{display:none}
 .peek{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:var(--bg);border-radius:inherit;z-index:2}
 .peek svg{width:62%;max-width:240px;overflow:visible}
 .eyes{display:block;height:auto;aspect-ratio:770/290}
 .eyes path{fill:none;stroke:#41c5f0;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.sheet.on .peek{animation:peekout .3s ease .95s forwards}
-.sheet.on .peek svg{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
-.sheet.on .peek path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease forwards}
-.sheet.on .peek path:nth-child(n+4){animation-delay:.12s}.sheet.on .peek path:nth-child(n+7){animation-delay:.3s}
-.sheet.on #sh-body{animation:fadein .35s ease .95s both}
+.sheet.on.anim .peek{animation:peekout .3s ease .95s forwards}
+.sheet.on.anim .peek svg{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+.sheet.on.anim .peek path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease forwards}
+.sheet.on.anim .peek path:nth-child(n+4){animation-delay:.12s}.sheet.on.anim .peek path:nth-child(n+7){animation-delay:.3s}
+.sheet.on.anim #sh-body{animation:fadein .35s ease .95s both}
 @keyframes pop{0%{transform:scale(.3) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}80%{transform:scale(.97)}100%{transform:scale(1)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes peekout{to{opacity:0;visibility:hidden}}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.peek{display:none}}
-.splash{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:0;padding:24px;background:radial-gradient(34% 22% at 28% 45%,#f39fe3 0,rgb(243 159 227/0) 100%),radial-gradient(34% 22% at 72% 45%,#f39fe3 0,rgb(243 159 227/0) 100%),#f9d9f7;cursor:pointer;transition:opacity .45s}
+.splash{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:0;padding:24px;background:#f9d9f7;cursor:pointer;transition:opacity .45s}
 .splash.out{opacity:0;pointer-events:none}
 .splash .eyes{width:min(86vw,360px);overflow:visible;animation:pop .6s cubic-bezier(.2,1.6,.4,1) 1.25s both}
 .splash .eyes path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease forwards}
@@ -232,7 +234,7 @@ const T=[
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const ICO={ok:'<svg viewBox="0 0 14 14"><path d="M2.5 7.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',no:'<svg viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',empty:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>'};
-function tok(t,opt={}){const s=SH[t.slot.s],w=s.w,h=s.h,f=FR[t.i+1],aw=f[0]*139.68,ah=f[1]*139.68;
+function tok(t,opt={}){const s=SH[t.slot.s],w=s.w,h=s.h,f=FR[t.i+1],aw=f[0]*139.68*.87,ah=f[1]*139.68*.87;
   return `<svg viewBox="-3 -3 ${w+6} ${h+6}" ${opt.cls?`class="${opt.cls}"`:''} aria-hidden="true"><path d="${s.d}" fill="#fff" stroke="#4a4048" stroke-width="${opt.sw||1}"/>${t.img?`<image href="${t.img}" x="${(w-aw)/2}" y="${(h-ah)/2}" width="${aw}" height="${ah}"/>`:''}</svg>`}
 function well(slot,fill){const s=SH[slot.s];return `<svg viewBox="-3 -3 ${s.w+6} ${s.h+6}" aria-hidden="true"><path d="${s.d}" fill="${fill||'#fffcf4'}" stroke="#4a4048" stroke-width="3"/></svg>`}
 const fx=t=>{const w=esc(t.f).split(' ');const tail=w.splice(-2).join('&nbsp;');return (t.x?`<span class="xc">${esc(t.x)}</span><br>`:'')+[...w,tail].join(' ')};
@@ -267,8 +269,8 @@ $('#shuf').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Mat
 deck();
 
 /* check: preview strips */
-const WP=[[235,32.76],[396.73,34.85],[567.34,33.46]];
-$('#pv').innerHTML=STR.map(s=>`<div style="background:${s.c}"><span>${s.l}</span>${SLOT.map((k,j)=>{const h=SH[k.s];return `<svg viewBox="0 0 ${h.w} ${h.h}" style="left:${WP[j][0]/7.315}%;top:${WP[j][1]/2.052}%;width:${h.w/7.315}%" aria-hidden="true"><path d="${h.d}" fill="#fffcf4" stroke="#4a4048" stroke-width="1.6"/></svg>`}).join('')}</div>`).join('');
+const WP=[[30.71,16.16,18.21],[51.79,17.13,19.29],[74.07,16.43,18.06]];
+$('#pv').innerHTML=STR.map(s=>`<div style="background:${s.c}"><span>${s.l}</span>${SLOT.map((k,j)=>{const h=SH[k.s];return `<svg viewBox="0 0 ${h.w} ${h.h}" style="left:${WP[j][0]}%;top:${WP[j][1]}%;width:${WP[j][2]}%" aria-hidden="true"><path d="${h.d}" fill="#fffcf4" stroke="#4a4048" stroke-width="1.6"/></svg>`}).join('')}</div>`).join('');
 
 let RES=null;
 const at=(k,slot)=>STR.findIndex(s=>s.k===k)*3+(slot-1);
@@ -295,7 +297,7 @@ function open(idx){const r=RES[idx];const loc=`${STR[Math.floor(idx/3)].l} strip
   let h=`<div class="sh-top"><span class="pill" style="background:${BG[r.st]}"><b>${ICO[r.st]}</b>${LBL[r.st]}</span><button class="x" id="x" aria-label="Close">✕</button></div><p class="lab" style="margin-top:0">${loc}</p>`;
   if(r.st==='ok')h+=card(r.want);
   else{h+=`<p class="lab">On the board</p>`+(r.placed?card(r.placed,true):`<div class="ghostcard">This spot was left open.</div>`)+`<p class="lab">Belongs here</p>`+card(r.want)}
-  $('#sh-body').innerHTML=h;$('#x').onclick=close;$('#scrim').classList.add('on');const sh=$('#sheet');sh.classList.remove('on');void sh.offsetWidth;sh.classList.add('on');sh.scrollTop=0;setTimeout(()=>$('#x')?.focus({preventScroll:true}),1000)}
+  $('#sh-body').innerHTML=h;$('#x').onclick=close;$('#scrim').classList.add('on');const sh=$('#sheet');sh.classList.remove('on');sh.classList.toggle('anim',r.st!=='ok');void sh.offsetWidth;sh.classList.add('on');sh.scrollTop=0;setTimeout(()=>$('#x')?.focus({preventScroll:true}),r.st==='ok'?50:1000)}
 function close(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
 $('#scrim').onclick=close;
 const sp=$('#splash');const endSplash=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)};sp.onclick=endSplash;
